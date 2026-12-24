@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17365d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MBTS Sales">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/mbts-192.png">
+<title>MBTS | Quản trị bán tài sản ủy quyền</title>
+<style>
+:root{--navy:#17365d;--blue:#1f4e78;--teal:#0f6b78;--bg:#f3f6fa;--line:#dce4ed;--text:#1d2b3a;--muted:#64748b;--green:#16834a;--red:#c0392b;--amber:#a66a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(110deg,#17365d,#0f6b78);color:#fff;padding:22px 26px}
+header h1{margin:0 0 5px;font-size:22px}header p{margin:0;color:#dceaf4}
+.wrap{max-width:1500px;margin:auto;padding:18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+button,.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.secondary{background:#e7edf4;color:#24384e}button.green{background:var(--green)}button.danger{background:#a93226}
+input,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:7px;padding:8px 9px;background:#fff;color:var(--text);width:100%;min-width:0}
+textarea{min-height:70px;resize:vertical}label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}
+.field{min-width:0}.grid{display:grid;gap:12px}.grid.kpis{grid-template-columns:repeat(5,minmax(140px,1fr));margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 2px 7px #2030400a}
+.kpi .label{color:var(--muted);font-size:12px}.kpi .value{font-size:24px;font-weight:750;margin-top:5px;color:var(--navy)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tab{background:#e5ebf2;color:#30445a}.tab.active{background:var(--navy);color:#fff}
+.panel{display:none}.panel.active{display:block}.section-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 12px}.section-title h2{font-size:17px;margin:0}
+.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.formgrid .wide{grid-column:span 2}.formgrid .full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px;margin-top:12px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:900px}th,td{padding:9px 10px;border-bottom:1px solid #e7edf3;text-align:left;vertical-align:top;font-size:12px}
+th{position:sticky;top:0;background:#eaf1f7;color:#29445f;z-index:1;white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#e8eef5;color:#37516b}.pill.good{background:#e2f3e9;color:#176b3b}.pill.warn{background:#fff2d7;color:#8b5b00}
+.small{font-size:11px}.report-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.report-tools .field{width:190px}
+.note{background:#fff8e8;border:1px solid #f1d89a;color:#6e510b;padding:10px 12px;border-radius:9px;margin:12px 0}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.asset-catalog{display:grid;gap:12px;margin-top:12px}.asset-group{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.asset-head{display:grid;grid-template-columns:minmax(230px,2fr) repeat(4,minmax(110px,1fr));gap:10px;align-items:center;padding:12px;background:#eaf1f7}
+.asset-head strong{color:var(--navy)}.asset-meta{font-size:12px;color:#526579}.asset-metrics{font-size:12px}.asset-metrics b{display:block;font-size:15px;color:var(--navy)}
+.asset-customer-wrap{padding:10px 12px 12px}.asset-customer-wrap h4{margin:2px 0 8px;color:#31485f;font-size:13px}
+.customer-table{min-width:1000px}.customer-table th{position:static}.asset-analysis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px;background:#fbfcfe;border-top:1px solid var(--line)}
+.bid-chip{display:inline-block;padding:3px 7px;border-radius:6px;background:#edf3f8;margin:2px 0;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.asset-head{grid-template-columns:1fr 1fr}.asset-head .asset-name{grid-column:1/-1}.asset-analysis{grid-template-columns:1fr}}
+@media(max-width:560px){.asset-head{grid-template-columns:1fr 1fr}.asset-head .asset-name{grid-column:1/-1}}
+
+@media(max-width:900px){.grid.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header{padding:18px}.wrap{padding:12px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.grid.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .value{font-size:20px}}
+
+/* iPhone / PWA ergonomics */
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding-top:calc(17px + env(safe-area-inset-top))}
+.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+button,.btn{min-height:42px;touch-action:manipulation}
+input,select,textarea{min-height:42px;font-size:16px}
+textarea{min-height:82px}
+.tabs{position:sticky;top:58px;z-index:4;background:var(--bg);padding:7px 0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .tab{white-space:nowrap;flex:0 0 auto}
+.table-wrap{-webkit-overflow-scrolling:touch}
+@media(max-width:600px){
+ header h1{font-size:18px;line-height:1.3}
+ header p{font-size:12px}
+ .wrap{padding-left:10px;padding-right:10px}
+ .grid.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{padding:11px;border-radius:10px}
+ .kpi .value{font-size:19px}
+ .formgrid{grid-template-columns:1fr 1fr;gap:9px}
+ .formgrid .wide{grid-column:1/-1}
+ .formgrid .full{grid-column:1/-1}
+ .section-title{align-items:flex-start;flex-direction:column}
+ .report-tools .field{width:100%;flex:1 1 100%}
+ .asset-head{grid-template-columns:1fr 1fr}
+ .asset-head .asset-name{grid-column:1/-1}
+ .asset-analysis{grid-template-columns:1fr}
+ .asset-customer-wrap{padding:9px}
+ .customer-table{min-width:920px}
+ .toolbar button,.toolbar .btn{flex:1 1 auto}
+}
+@media(max-width:380px){.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}}
+
+</style>
+</head>
+<body>
+<header><h1>MBTS | QUẢN TRỊ BÁN TÀI SẢN ỦY QUYỀN</h1><p>Theo dõi tài sản · Khách hàng quan tâm · Lịch sử trả giá · Phân tích và đề xuất</p></header>
+<div class="wrap">
+  <div class="toolbar">
+    <button class="green" onclick="exportBackup()">Xuất dữ liệu dự phòng JSON</button>
+    <label class="btn secondary" style="cursor:pointer">Nhập dữ liệu JSON <input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)"></label>
+    <button class="secondary" onclick="exportReportCSV()">Xuất báo cáo CSV</button>
+    <button class="secondary" onclick="window.print()">In báo cáo</button>
+    <span class="muted small" id="saveStatus">Dữ liệu lưu trên trình duyệt của thiết bị này.</span>
+  </div>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="label">Tổng tài sản ủy quyền</div><div class="value" id="kAssets">0</div></div>
+    <div class="card kpi"><div class="label">Khách hàng đã ghi nhận</div><div class="value" id="kCustomers">0</div></div>
+    <div class="card kpi"><div class="label">Khách có nhu cầu</div><div class="value" id="kNeeds">0</div></div>
+    <div class="card kpi"><div class="label">Lượt trả giá</div><div class="value" id="kBids">0</div></div>
+    <div class="card kpi"><div class="label">Giá trị trả cao nhất</div><div class="value" id="kTopBid">0</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="report">Báo cáo Giám đốc</button>
+    <button class="tab" data-tab="assets">1. Danh mục tài sản</button>
+    <button class="tab" data-tab="customers">2. Khách hàng</button>
+    <button class="tab" data-tab="bids">3. Lịch sử trả giá</button>
+    <button class="tab" data-tab="guide">Hướng dẫn</button>
+  </div>
+
+  <section class="panel active" id="report">
+    <div class="card">
+      <div class="section-title"><h2>Danh mục tài sản và khách hàng theo từng tài sản</h2><span class="muted small">Số liệu tự tổng hợp từ dữ liệu nhập bên dưới</span></div>
+      <div class="report-tools">
+        <div class="field"><label>Ngày báo cáo</label><input type="date" id="reportDate" onchange="renderAll()"></div>
+        <div class="field"><label>Lọc nhân viên phụ trách</label><select id="filterOwner" onchange="renderReport()"><option value="">Tất cả nhân viên</option></select></div>
+        <div class="field"><label>Tìm tài sản / địa chỉ</label><input id="searchAsset" placeholder="Nhập từ khóa..." oninput="renderReport()"></div>
+      </div>
+      <div class="note small">Khách quan tâm/có nhu cầu được đếm theo ngày quan tâm đầu tiên trong kỳ. Giá trả cao nhất lấy từ lịch sử trả giá trong kỳ. Một khách đối với một tài sản chỉ nên tạo một hồ sơ khách hàng.</div>
+      <div class="note small"><b>Cách đọc:</b> Danh mục được nhóm theo <b>tài sản</b>. Bên dưới mỗi tài sản là danh sách khách hàng đã quan tâm tài sản đó; mọi mức giá đều nằm trên đúng dòng khách hàng, không gộp khách của nhiều tài sản.</div>
+      <div id="reportBody" class="asset-catalog"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="assets">
+    <div class="card">
+      <div class="section-title"><h2>Danh mục tài sản ủy quyền bán</h2><span class="muted small">Mỗi tài sản một mã duy nhất</span></div>
+      <form id="assetForm" class="formgrid">
+        <div class="field"><label>Mã tài sản *</label><input id="a_id" required placeholder="VD: UQ-BDS-001"></div>
+        <div class="field"><label>Tên tài sản *</label><input id="a_name" required></div>
+        <div class="field wide"><label>Địa chỉ tài sản *</label><input id="a_address" required></div>
+        <div class="field"><label>Loại tài sản</label><select id="a_type"><option>BĐS</option><option>Ô tô</option><option>Khác</option></select></div>
+        <div class="field"><label>Nhóm nợ</label><select id="a_debtgroup"><option value="">-- Chọn --</option><option>Nhóm 1</option><option>Nhóm 2</option><option>Nhóm 3</option><option>Nhóm 4</option><option>Nhóm 5</option><option>Khác</option></select></div>
+        <div class="field"><label>Dư nợ gốc (VNĐ)</label><input id="a_principal" type="number" min="0" step="1"></div>
+        <div class="field"><label>Tổng GT định giá (VNĐ)</label><input id="a_valuation" type="number" min="0" step="1"></div>
+        <div class="field"><label>Giá chào bán (VNĐ)</label><input id="a_asking" type="number" min="0" step="1"></div>
+        <div class="field"><label>Nhân viên phụ trách</label><input id="a_owner"></div>
+        <div class="field"><label>Team / Khu vực</label><input id="a_team"></div>
+        <div class="field"><label>Trạng thái bán</label><select id="a_status"><option>Đang triển khai</option><option>Chờ triển khai</option><option>Đang đàm phán</option><option>Đã đặt cọc</option><option>Đã bán</option><option>Tạm dừng</option></select></div>
+        <div class="field wide"><label>Ghi chú</label><input id="a_note"></div>
+        <div class="full actions"><button class="green" type="submit">Lưu tài sản</button><button type="button" class="secondary" onclick="resetAssetForm()">Làm mới</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Mã TS</th><th>Tên tài sản</th><th>Địa chỉ</th><th>Nhóm nợ</th><th>Dư nợ gốc</th><th>Định giá</th><th>Giá chào</th><th>Phụ trách</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="assetBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="customers">
+    <div class="card">
+      <div class="section-title"><h2>Theo dõi khách hàng quan tâm</h2><span class="muted small">Một khách hàng + một tài sản = một hồ sơ</span></div>
+      <form id="customerForm" class="formgrid">
+        <div class="field"><label>Mã KH-Tài sản *</label><input id="c_id" required placeholder="VD: KH001-TS001"></div>
+        <div class="field"><label>Tài sản *</label><select id="c_asset" required></select></div>
+        <div class="field"><label>Tên khách hàng *</label><input id="c_name" required></div>
+        <div class="field"><label>Số điện thoại</label><input id="c_phone" type="tel"></div>
+        <div class="field"><label>Ngày quan tâm đầu tiên *</label><input id="c_date" type="date" required></div>
+        <div class="field"><label>Có quan tâm?</label><select id="c_interest"><option>Có</option><option>Không</option></select></div>
+        <div class="field"><label>Có nhu cầu?</label><select id="c_need"><option>Không</option><option>Có</option></select></div>
+        <div class="field"><label>Trạng thái khách hàng</label><select id="c_status"><option>Mới quan tâm</option><option>Có nhu cầu</option><option>Đang đàm phán</option><option>Không còn nhu cầu</option><option>Đã giao dịch</option></select></div>
+        <div class="field"><label>Nguồn khách</label><select id="c_source"><option>Trực tiếp</option><option>Môi giới</option><option>Ngân hàng/Đơn vị XLN</option><option>Online</option><option>Khác</option></select></div>
+        <div class="field"><label>Nhân viên phụ trách</label><input id="c_owner"></div>
+        <div class="field wide"><label>Nhu cầu / ghi chú</label><input id="c_note"></div>
+        <div class="full actions"><button class="green" type="submit">Lưu khách hàng</button><button type="button" class="secondary" onclick="resetCustomerForm()">Làm mới</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Mã KH-TS</th><th>Tài sản</th><th>Khách hàng</th><th>Điện thoại</th><th>Ngày quan tâm</th><th>Quan tâm</th><th>Có nhu cầu</th><th>Trạng thái</th><th>Phụ trách</th><th>Thao tác</th></tr></thead><tbody id="customerBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="bids">
+    <div class="card">
+      <div class="section-title"><h2>Lịch sử khách hàng trả giá</h2><span class="muted small">Mỗi lần trả giá ghi một dòng mới, không ghi đè lịch sử</span></div>
+      <form id="bidForm" class="formgrid">
+        <div class="field"><label>Mã lần trả giá *</label><input id="b_id" required placeholder="VD: BG0001"></div>
+        <div class="field"><label>Ngày trả giá *</label><input id="b_date" type="date" required></div>
+        <div class="field"><label>Tài sản *</label><select id="b_asset" required></select></div>
+        <div class="field"><label>Khách hàng / Mã KH-TS *</label><select id="b_customer" required></select></div>
+        <div class="field"><label>Giá khách trả (VNĐ) *</label><input id="b_price" type="number" min="0" step="1" required></div>
+        <div class="field"><label>Nhân viên ghi nhận</label><input id="b_owner"></div>
+        <div class="field wide"><label>Điều kiện / ghi chú trả giá</label><input id="b_note"></div>
+        <div class="full actions"><button class="green" type="submit">Lưu lần trả giá</button><button type="button" class="secondary" onclick="resetBidForm()">Làm mới</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Mã lần trả giá</th><th>Ngày</th><th>Tài sản</th><th>Khách hàng</th><th>Số điện thoại</th><th>Giá trả</th><th>Nhân viên</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody id="bidBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="guide">
+    <div class="card">
+      <h2>Hướng dẫn vận hành</h2>
+      <ol>
+        <li><b>Nhập danh mục tài sản:</b> tạo mã tài sản duy nhất; nhập nhóm nợ, dư nợ gốc, tổng giá trị định giá và giá chào bán.</li>
+        <li><b>Ghi nhận khách hàng:</b> mỗi khách hàng đối với một tài sản tạo một hồ sơ; khi khách đổi trạng thái, cập nhật hồ sơ hiện có để tránh đếm trùng.</li>
+        <li><b>Ghi nhận trả giá:</b> mỗi lần khách đưa ra mức giá mới, tạo một bản ghi mới tại mục Lịch sử trả giá.</li>
+        <li><b>Xem báo cáo:</b> chọn ngày báo cáo. Hệ thống tự tổng hợp số khách theo ngày/tháng/năm và giá trả cao nhất theo kỳ.</li>
+        <li><b>Đánh giá:</b> so sánh giá khách trả với dư nợ gốc, định giá và giá chào bán; nhập nhận định và hành động tiếp theo trong báo cáo.</li>
+      </ol>
+      <div class="note"><b>Phân tích giá trả / dư nợ gốc:</b> tỷ lệ = giá trả cao nhất trong ngày ÷ dư nợ gốc. Tỷ lệ này chỉ là chỉ báo so sánh, không tự động kết luận khả năng thu hồi đủ nợ hoặc hiệu quả giao dịch. Cần xem xét thêm chi phí, pháp lý, thuế và điều kiện thanh toán.</div>
+      <p class="muted small">Dữ liệu được lưu trong bộ nhớ cục bộ (localStorage) của trình duyệt. Nếu đổi thiết bị hoặc xóa dữ liệu trình duyệt, dữ liệu có thể không còn. Hãy thường xuyên xuất file JSON dự phòng và nhập lại trên thiết bị khác khi cần.</p>
+    </div>
+  </section>
+</div>
+<script>
+const KEY='mbts_authorized_asset_sales_v1';
+let db={assets:[],customers:[],bids:[],assessments:{}};
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>Number(n||0).toLocaleString('vi-VN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x}}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));$('saveStatus').textContent='Đã lưu tự động lúc '+new Date().toLocaleTimeString('vi-VN');renderAll()}
+function assetBy(id){return db.assets.find(x=>x.id===id)}
+function customerBy(id){return db.customers.find(x=>x.id===id)}
+function period(date,kind,base){if(!date)return false;let d=new Date(date+'T00:00:00'),b=new Date(base+'T00:00:00');if(kind==='day')return date===base;if(kind==='month')return d.getFullYear()===b.getFullYear()&&d.getMonth()===b.getMonth();return d.getFullYear()===b.getFullYear()}
+function countCustomers(assetId,base,kind,field){return db.customers.filter(c=>c.assetId===assetId&&period(c.date,kind,base)&&c[field]==='Có').length}
+function topBid(assetId,base,kind){let list=db.bids.filter(b=>b.assetId===assetId&&period(b.date,kind,base)).sort((a,b)=>Number(b.price)-Number(a.price));if(!list.length)return null;let b=list[0],c=customerBy(b.customerId);return {price:Number(b.price),name:c?.name||'',phone:c?.phone||''}}
+function fmtTop(x){return x?`${money(x.price)}<br><span class="muted">${esc(x.name)} · ${esc(x.phone)}</span>`:'—'}
+function renderReport(){
+ const base=$('reportDate').value||today(),owner=$('filterOwner').value,search=$('searchAsset').value.toLowerCase();
+ let list=db.assets.filter(a=>(!owner||a.owner===owner)&&(!search||[a.id,a.name,a.address].join(' ').toLowerCase().includes(search)));
+ $('reportBody').innerHTML=list.map(a=>{
+   const customers=db.customers.filter(c=>c.assetId===a.id), assetBids=db.bids.filter(b=>b.assetId===a.id);
+   const dayTop=topBid(a.id,base,'day'),monthTop=topBid(a.id,base,'month'),yearTop=topBid(a.id,base,'year');
+   const ratio=dayTop&&Number(a.principal)>0?dayTop.price/Number(a.principal):null, saved=db.assessments[a.id]||{};
+   const customerRows=customers.map(c=>{
+     const cbids=assetBids.filter(b=>b.customerId===c.id).sort((x,y)=>y.date.localeCompare(x.date));
+     const maxFor=k=>cbids.filter(b=>period(b.date,k,base)).sort((x,y)=>Number(y.price)-Number(x.price))[0];
+     const cd=maxFor('day'),cm=maxFor('month'),cy=maxFor('year'),all=cbids.slice().sort((x,y)=>Number(y.price)-Number(x.price))[0];
+     const history=cbids.length?cbids.map(b=>`<span class="bid-chip">${esc(b.date)} · <b>${money(b.price)}</b></span>`).join(' '):'<span class="muted">Chưa có trả giá</span>';
+     return `<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.id)}</span></td><td>${esc(c.phone||'—')}</td><td>${esc(c.interest||'—')}</td><td>${esc(c.need||'—')}<br><span class="muted">${esc(c.status||'')}</span></td><td class="num">${cd?money(cd.price):'—'}</td><td class="num">${cm?money(cm.price):'—'}</td><td class="num">${cy?money(cy.price):'—'}</td><td class="num">${all?money(all.price):'—'}</td><td>${history}</td></tr>`;
+   }).join('');
+   return `<div class="asset-group"><div class="asset-head">
+     <div class="asset-name"><strong>${esc(a.id)} · ${esc(a.name)}</strong><div class="asset-meta">${esc(a.address)}</div><div class="asset-meta">Phụ trách: ${esc(a.owner||'Chưa phân công')} · ${esc(a.status||'')}</div></div>
+     <div class="asset-metrics">Nhóm nợ<b>${esc(a.debtgroup||'—')}</b></div><div class="asset-metrics">Dư nợ gốc<b>${money(a.principal)}</b></div>
+     <div class="asset-metrics">Giá trị định giá<b>${money(a.valuation)}</b></div><div class="asset-metrics">Khách / Có nhu cầu<b>${customers.length} / ${customers.filter(c=>c.need==='Có').length}</b></div>
+   </div><div class="asset-customer-wrap"><h4>Khách hàng gắn với tài sản này (${customers.length})</h4>
+   <div class="table-wrap" style="margin-top:0"><table class="customer-table"><thead><tr><th>Khách hàng</th><th>Số điện thoại</th><th>Quan tâm</th><th>Nhu cầu / trạng thái</th><th>Giá cao nhất ngày</th><th>Giá cao nhất tháng</th><th>Giá cao nhất năm</th><th>Giá cao nhất toàn bộ</th><th>Lịch sử trả giá của khách cho tài sản này</th></tr></thead><tbody>${customerRows||'<tr><td colspan="9" class="empty">Chưa có khách hàng quan tâm tài sản này.</td></tr>'}</tbody></table></div>
+   <div class="small muted" style="margin-top:8px">Tổng tài sản theo kỳ — Ngày: ${countCustomers(a.id,base,'day','interest')} quan tâm / ${countCustomers(a.id,base,'day','need')} có nhu cầu; Tháng: ${countCustomers(a.id,base,'month','interest')} / ${countCustomers(a.id,base,'month','need')}; Năm: ${countCustomers(a.id,base,'year','interest')} / ${countCustomers(a.id,base,'year','need')}.</div></div>
+   <div class="asset-analysis"><div><label>Giá trả cao nhất tài sản trong ngày / dư nợ gốc</label><b>${ratio===null?'Chưa có dữ liệu':(ratio*100).toFixed(1)+'%'}</b><div class="small muted">Ngày: ${dayTop?money(dayTop.price)+' · '+esc(dayTop.name)+' · '+esc(dayTop.phone):'Chưa có trả giá'}<br>Tháng: ${monthTop?money(monthTop.price)+' · '+esc(monthTop.name):'Chưa có trả giá'}<br>Năm: ${yearTop?money(yearTop.price)+' · '+esc(yearTop.name):'Chưa có trả giá'}</div></div>
+   <div><label>Đề xuất / đánh giá của quản lý</label><textarea placeholder="Nhận định, so sánh giá trả với dư nợ, định giá và giá chào..." onchange="saveAssessment('${esc(a.id)}','assessment',this.value)">${esc(saved.assessment||'')}</textarea></div>
+   <div class="full"><label>Hành động tiếp theo</label><textarea placeholder="Việc cần làm, người phụ trách, thời hạn..." onchange="saveAssessment('${esc(a.id)}','action',this.value)">${esc(saved.action||'')}</textarea></div></div></div>`;
+ }).join('')||'<div class="card empty">Chưa có tài sản phù hợp. Hãy nhập tại Danh mục tài sản.</div>';
+}
+function saveAssessment(id,key,val){db.assessments[id]={...(db.assessments[id]||{}),[key]:val};localStorage.setItem(KEY,JSON.stringify(db))}
+function renderAssets(){
+ $('assetBody').innerHTML=db.assets.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.name)}</td><td>${esc(a.address)}</td><td>${esc(a.debtgroup||'—')}</td><td class="num">${money(a.principal)}</td><td class="num">${money(a.valuation)}</td><td class="num">${money(a.asking)}</td><td>${esc(a.owner||'')}</td><td>${esc(a.status||'')}</td><td><button class="secondary" onclick="editAsset('${esc(a.id)}')">Sửa</button> <button class="danger" onclick="delItem('assets','${esc(a.id)}')">Xóa</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Chưa có dữ liệu tài sản.</td></tr>';
+}
+function renderCustomers(){
+ $('customerBody').innerHTML=db.customers.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(assetBy(c.assetId)?.name||c.assetId)}</td><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.date)}</td><td>${esc(c.interest)}</td><td>${esc(c.need)}</td><td>${esc(c.status)}</td><td>${esc(c.owner)}</td><td><button class="secondary" onclick="editCustomer('${esc(c.id)}')">Sửa</button> <button class="danger" onclick="delItem('customers','${esc(c.id)}')">Xóa</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Chưa có khách hàng.</td></tr>';
+}
+function renderBids(){
+ $('bidBody').innerHTML=db.bids.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(b=>{let c=customerBy(b.customerId),a=assetBy(b.assetId);return `<tr><td>${esc(b.id)}</td><td>${esc(b.date)}</td><td>${esc(a?.name||b.assetId)}</td><td>${esc(c?.name||'')}</td><td>${esc(c?.phone||'')}</td><td class="num">${money(b.price)}</td><td>${esc(b.owner||'')}</td><td>${esc(b.note||'')}</td><td><button class="danger" onclick="delItem('bids','${esc(b.id)}')">Xóa</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Chưa có lịch sử trả giá.</td></tr>';
+}
+function renderSelects(){
+ const oldA=$('c_asset').value,oldBA=$('b_asset').value,oldC=$('b_customer').value;
+ $('c_asset').innerHTML=db.assets.map(a=>`<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.name)}</option>`).join('');
+ $('b_asset').innerHTML=db.assets.map(a=>`<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.name)}</option>`).join('');
+ $('b_customer').innerHTML=db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.name)}</option>`).join('');
+ if([...$('c_asset').options].some(o=>o.value===oldA))$('c_asset').value=oldA;
+ if([...$('b_asset').options].some(o=>o.value===oldBA))$('b_asset').value=oldBA;
+ if([...$('b_customer').options].some(o=>o.value===oldC))$('b_customer').value=oldC;
+ const owners=[...new Set(db.assets.map(a=>a.owner).filter(Boolean))];$('filterOwner').innerHTML='<option value="">Tất cả nhân viên</option>'+owners.map(o=>`<option>${esc(o)}</option>`).join('');
+}
+function renderKpis(){
+ $('kAssets').textContent=db.assets.length;$('kCustomers').textContent=db.customers.length;$('kNeeds').textContent=db.customers.filter(c=>c.need==='Có').length;$('kBids').textContent=db.bids.length;
+ const max=db.bids.reduce((m,b)=>Math.max(m,Number(b.price)||0),0);$('kTopBid').textContent=max?money(max):'0';
+}
+function renderAll(){renderSelects();renderAssets();renderCustomers();renderBids();renderReport();renderKpis()}
+function delItem(kind,id){if(!confirm('Xóa bản ghi này?'))return;db[kind]=db[kind].filter(x=>x.id!==id);save()}
+function resetAssetForm(){$('assetForm').reset();$('a_id').disabled=false}
+function resetCustomerForm(){$('customerForm').reset();$('c_id').disabled=false}
+function resetBidForm(){$('bidForm').reset();$('b_id').disabled=false}
+$('assetForm').addEventListener('submit',e=>{e.preventDefault();let id=$('a_id').value.trim();let obj={id,name:$('a_name').value.trim(),address:$('a_address').value.trim(),type:$('a_type').value,debtgroup:$('a_debtgroup').value,principal:$('a_principal').value,valuation:$('a_valuation').value,asking:$('a_asking').value,owner:$('a_owner').value.trim(),team:$('a_team').value.trim(),status:$('a_status').value,note:$('a_note').value};let i=db.assets.findIndex(x=>x.id===id);if(i>=0)db.assets[i]=obj;else db.assets.push(obj);resetAssetForm();save()});
+$('customerForm').addEventListener('submit',e=>{e.preventDefault();let id=$('c_id').value.trim();let obj={id,assetId:$('c_asset').value,name:$('c_name').value.trim(),phone:$('c_phone').value.trim(),date:$('c_date').value,interest:$('c_interest').value,need:$('c_need').value,status:$('c_status').value,source:$('c_source').value,owner:$('c_owner').value.trim(),note:$('c_note').value};let i=db.customers.findIndex(x=>x.id===id);if(i>=0)db.customers[i]=obj;else db.customers.push(obj);resetCustomerForm();save()});
+$('bidForm').addEventListener('submit',e=>{e.preventDefault();let id=$('b_id').value.trim();let obj={id,date:$('b_date').value,assetId:$('b_asset').value,customerId:$('b_customer').value,price:$('b_price').value,owner:$('b_owner').value.trim(),note:$('b_note').value};if(db.bids.some(x=>x.id===id)){alert('Mã lần trả giá đã tồn tại. Hãy dùng mã khác.');return}db.bids.push(obj);resetBidForm();save()});
+function editAsset(id){let a=assetBy(id);if(!a)return;[['a_id','id'],['a_name','name'],['a_address','address'],['a_type','type'],['a_debtgroup','debtgroup'],['a_principal','principal'],['a_valuation','valuation'],['a_asking','asking'],['a_owner','owner'],['a_team','team'],['a_status','status'],['a_note','note']].forEach(([el,k])=>$(el).value=a[k]??'');$('a_id').disabled=true;showTab('assets');window.scrollTo({top:0,behavior:'smooth'})}
+function editCustomer(id){let c=customerBy(id);if(!c)return;[['c_id','id'],['c_asset','assetId'],['c_name','name'],['c_phone','phone'],['c_date','date'],['c_interest','interest'],['c_need','need'],['c_status','status'],['c_source','source'],['c_owner','owner'],['c_note','note']].forEach(([el,k])=>$(el).value=c[k]??'');$('c_id').disabled=true;showTab('customers');window.scrollTo({top:0,behavior:'smooth'})}
+function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});download(blob,'MBTS_du_lieu_ban_tai_san_uy_quyen.json')}
+function importBackup(ev){let f=ev.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let x=JSON.parse(rd.result);if(!Array.isArray(x.assets)||!Array.isArray(x.customers)||!Array.isArray(x.bids))throw Error();if(confirm('Nhập dữ liệu sẽ thay thế dữ liệu hiện có. Tiếp tục?')){db={...db,...x};save()}}catch(e){alert('File JSON không đúng định dạng dữ liệu MBTS.')}};rd.readAsText(f);ev.target.value=''}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function exportReportCSV(){let base=$('reportDate').value||today(),rows=[['Ma TS','Ten tai san','Dia chi','Nhom no','Du no goc','Tong GT dinh gia','KH quan tam ngay','KH co nhu cau ngay','Gia cao nhat ngay','Ten KH tra gia ngay','SDT','KH quan tam thang','KH co nhu cau thang','Gia cao nhat thang','Ten KH tra gia thang','SDT','KH quan tam nam','KH co nhu cau nam','Gia cao nhat nam','Ten KH tra gia nam','SDT','Gia cao nhat ngay/du no','De xuat','Hanh dong']];db.assets.forEach(a=>{let d=topBid(a.id,base,'day'),m=topBid(a.id,base,'month'),y=topBid(a.id,base,'year'),s=db.assessments[a.id]||{};rows.push([a.id,a.name,a.address,a.debtgroup,a.principal,a.valuation,countCustomers(a.id,base,'day','interest'),countCustomers(a.id,base,'day','need'),d?.price||'',d?.name||'',d?.phone||'',countCustomers(a.id,base,'month','interest'),countCustomers(a.id,base,'month','need'),m?.price||'',m?.name||'',m?.phone||'',countCustomers(a.id,base,'year','interest'),countCustomers(a.id,base,'year','need'),y?.price||'',y?.name||'',y?.phone||'',d&&a.principal?d.price/a.principal:'',s.assessment||'',s.action||''])});let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'Bao_cao_ban_tai_san_uy_quyen.csv')}
+load();$('reportDate').value=today();$('c_date').value=today();$('b_date').value=today();renderAll();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
