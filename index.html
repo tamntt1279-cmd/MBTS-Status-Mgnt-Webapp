@@ -94,8 +94,8 @@ textarea{min-height:82px}
   </div>
   <div class="grid kpis">
     <div class="card kpi"><div class="label">Tổng tài sản ủy quyền</div><div class="value" id="kAssets">0</div></div>
-    <div class="card kpi"><div class="label">Khách hàng đã ghi nhận</div><div class="value" id="kCustomers">0</div></div>
-    <div class="card kpi"><div class="label">Khách có nhu cầu</div><div class="value" id="kNeeds">0</div></div>
+    <div class="card kpi"><div class="label">Tổng lượt KH quan tâm</div><div class="value" id="kCustomers">0</div></div>
+    <div class="card kpi"><div class="label">Hồ sơ KH cá nhân</div><div class="value" id="kNeeds">0</div></div>
     <div class="card kpi"><div class="label">Lượt trả giá</div><div class="value" id="kBids">0</div></div>
     <div class="card kpi"><div class="label">Giá trị trả cao nhất</div><div class="value" id="kTopBid">0</div></div>
   </div>
@@ -228,10 +228,10 @@ function renderReport(){
    return `<div class="asset-group"><div class="asset-head">
      <div class="asset-name"><strong>${esc(a.id)} · ${esc(a.name)}</strong><div class="asset-meta">${esc(a.address)}</div><div class="asset-meta">Phụ trách: ${esc(a.owner||'Chưa phân công')} · ${esc(a.status||'')}</div></div>
      <div class="asset-metrics">Nhóm nợ<b>${esc(a.debtgroup||'—')}</b></div><div class="asset-metrics">Dư nợ gốc<b>${money(a.principal)}</b></div>
-     <div class="asset-metrics">Giá trị định giá<b>${money(a.valuation)}</b></div><div class="asset-metrics">Khách / Có nhu cầu<b>${customers.length} / ${customers.filter(c=>c.need==='Có').length}</b></div>
-   </div><div class="asset-customer-wrap"><h4>Khách hàng gắn với tài sản này (${customers.length})</h4>
+     <div class="asset-metrics">Giá trị định giá<b>${money(a.valuation)}</b></div><div class="asset-metrics">KH Offline / Online<b>${Number(a.customerOffline||0).toLocaleString('vi-VN',{maximumFractionDigits:1})} / ${Number(a.customerOnline||0).toLocaleString('vi-VN',{maximumFractionDigits:1})}</b></div>
+   </div><div class="asset-customer-wrap"><h4>Khách hàng cá nhân đã nhập vào app (${customers.length})</h4>
    <div class="table-wrap" style="margin-top:0"><table class="customer-table"><thead><tr><th>Khách hàng</th><th>Số điện thoại</th><th>Quan tâm</th><th>Nhu cầu / trạng thái</th><th>Giá cao nhất ngày</th><th>Giá cao nhất tháng</th><th>Giá cao nhất năm</th><th>Giá cao nhất toàn bộ</th><th>Lịch sử trả giá của khách cho tài sản này</th></tr></thead><tbody>${customerRows||'<tr><td colspan="9" class="empty">Chưa có khách hàng quan tâm tài sản này.</td></tr>'}</tbody></table></div>
-   <div class="small muted" style="margin-top:8px">Tổng tài sản theo kỳ — Ngày: ${countCustomers(a.id,base,'day','interest')} quan tâm / ${countCustomers(a.id,base,'day','need')} có nhu cầu; Tháng: ${countCustomers(a.id,base,'month','interest')} / ${countCustomers(a.id,base,'month','need')}; Năm: ${countCustomers(a.id,base,'year','interest')} / ${countCustomers(a.id,base,'year','need')}.</div></div>
+   <div class="small muted" style="margin-top:8px">Tổng KH quan tâm theo dữ liệu tổng hợp 16/12/2026: Offline ${Number(a.customerOffline||0).toLocaleString('vi-VN',{maximumFractionDigits:1})} · Online ${Number(a.customerOnline||0).toLocaleString('vi-VN',{maximumFractionDigits:1})} · Tổng ${Number(a.customerTotal||0).toLocaleString('vi-VN',{maximumFractionDigits:1})}. Số liệu cá nhân chưa ghép tự động. <br>Tổng tài sản theo kỳ — Ngày: ${countCustomers(a.id,base,'day','interest')} quan tâm / ${countCustomers(a.id,base,'day','need')} có nhu cầu; Tháng: ${countCustomers(a.id,base,'month','interest')} / ${countCustomers(a.id,base,'month','need')}; Năm: ${countCustomers(a.id,base,'year','interest')} / ${countCustomers(a.id,base,'year','need')}.</div></div>
    <div class="asset-analysis"><div><label>Giá trả cao nhất tài sản trong ngày / dư nợ gốc</label><b>${ratio===null?'Chưa có dữ liệu':(ratio*100).toFixed(1)+'%'}</b><div class="small muted">Ngày: ${dayTop?money(dayTop.price)+' · '+esc(dayTop.name)+' · '+esc(dayTop.phone):'Chưa có trả giá'}<br>Tháng: ${monthTop?money(monthTop.price)+' · '+esc(monthTop.name):'Chưa có trả giá'}<br>Năm: ${yearTop?money(yearTop.price)+' · '+esc(yearTop.name):'Chưa có trả giá'}</div></div>
    <div><label>Đề xuất / đánh giá của quản lý</label><textarea placeholder="Nhận định, so sánh giá trả với dư nợ, định giá và giá chào..." onchange="saveAssessment('${esc(a.id)}','assessment',this.value)">${esc(saved.assessment||'')}</textarea></div>
    <div class="full"><label>Hành động tiếp theo</label><textarea placeholder="Việc cần làm, người phụ trách, thời hạn..." onchange="saveAssessment('${esc(a.id)}','action',this.value)">${esc(saved.action||'')}</textarea></div></div></div>`;
@@ -258,7 +258,7 @@ function renderSelects(){
  const owners=[...new Set(db.assets.map(a=>a.owner).filter(Boolean))];$('filterOwner').innerHTML='<option value="">Tất cả nhân viên</option>'+owners.map(o=>`<option>${esc(o)}</option>`).join('');
 }
 function renderKpis(){
- $('kAssets').textContent=db.assets.length;$('kCustomers').textContent=db.customers.length;$('kNeeds').textContent=db.customers.filter(c=>c.need==='Có').length;$('kBids').textContent=db.bids.length;
+ $('kAssets').textContent=db.assets.length;$('kCustomers').textContent=Math.round(db.assets.reduce((n,a)=>n+Number(a.customerTotal||0),0)).toLocaleString('vi-VN');$('kNeeds').textContent=db.customers.length;$('kBids').textContent=db.bids.length;
  const max=db.bids.reduce((m,b)=>Math.max(m,Number(b.price)||0),0);$('kTopBid').textContent=max?money(max):'0';
 }
 function renderAll(){renderSelects();renderAssets();renderCustomers();renderBids();renderReport();renderKpis()}
